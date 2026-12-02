@@ -10,5 +10,5 @@ readouts = fullfile(exampleDir, 'example_data.nii.gz');
 maskFile = fullfile(exampleDir, 'fit_mask.nii.gz');
 
 fit = trace_fit(readouts, [17 60], maskFile, outputDir, UseParallel=options.UseParallel);
-summary = trace_roi_statistics(outputDir, fullfile(exampleDir, 'ROI.nii.gz'));
+summary = trace_roi_statistics(outputDir, fullfile(exampleDir, 'ROI.nii.gz'), FitMaskFile=maskFile);
 end
