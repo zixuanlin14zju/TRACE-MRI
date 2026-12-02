@@ -41,7 +41,7 @@ Intensities are preserved within the fitting mask and are zero outside it. The C
 
 Exchange quality control keeps fits with normalized RMSE in (0, 0.4], excludes upper-bound exchange fits, and applies the stability and relative-uncertainty criteria. Excluded voxels are set to NaN in the exchange maps. In the directional maps, voxels at either fitted fCSF bound (0.001 or 0.999, with tolerance 1e-7) are set to NaN.
 
-`trace_roi_statistics` writes `roi_statistics.csv` with one row and 13 columns per scan. The table contains `keq`, `kin`, and `kout` for LV, CP, SAS, and brain parenchyma, plus mean fCSF within the fitting mask (`fCSF_mean_in_mask`). The example passes its fitting mask explicitly. When calling the statistics function separately, pass `FitMaskFile` or let the function recover the fitting mask from `pc.nii` and `pt.nii`.
+`trace_roi_statistics` writes `roi_statistics.csv` with one row and 13 columns per scan. The table contains `keq`, `kin`, and `kout` for LV, CP, SAS, and brain parenchyma, plus mean fCSF within the fitting mask (`fCSF_mean_in_mask`).
 
 In combined-ROI mode, LV, CP, and SAS are read from their fixed labels. Each exchange summary omits NaN/Inf values and removes `floor(0.1*n)` values from each tail.
 

@@ -1,11 +1,10 @@
-function summary = trace_roi_statistics(fitDir, roiFile, cpFile, csvFile, options)
+function summary = trace_roi_statistics(fitDir, roiFile, cpFile, csvFile)
 %TRACE_ROI_STATISTICS Summarize a four-label ROI or a legacy ROI/CP pair.
 arguments
     fitDir (1,1) string
     roiFile (1,1) string
     cpFile (1,1) string = ""
     csvFile (1,1) string = ""
-    options.FitMaskFile (1,1) string = ""
 end
 if csvFile == ""
     csvFile = fullfile(fitDir, 'roi_statistics.csv');
@@ -15,19 +14,11 @@ pcFile = fullfile(fitDir, 'pc.nii');
 pcInfo = niftiinfo(pcFile);
 pc = double(niftiread(pcInfo));
 expectedSize = size(pc);
-if options.FitMaskFile == ""
-    ptFile = fullfile(fitDir, 'pt.nii');
-    if ~isfile(ptFile)
-        error('TRACE:MissingFitMask', 'Provide FitMaskFile to compute mean fCSF when pt.nii is unavailable.');
-    end
-    pt = load_matched(ptFile, pcInfo, expectedSize);
-    % TRACE writes complementary fractions in the fit mask and zeros outside it.
-    fitMask = pc > 0 | pt > 0;
-else
-    fitMask = load_matched(options.FitMaskFile, pcInfo, expectedSize);
-end
-if ~all(ismember(fitMask(:), [0 1])) || ~any(fitMask(:))
-    error('TRACE:StatsFitMask', 'The fitting mask must be binary and nonempty.');
+pt = load_matched(fullfile(fitDir, 'pt.nii'), pcInfo, expectedSize);
+% TRACE writes complementary fractions in the fitting mask and zeros outside it.
+fitMask = pc > 0 | pt > 0;
+if ~any(fitMask(:))
+    error('TRACE:StatsFitMask', 'The fraction maps do not contain any fitted voxels.');
 end
 
 exchangeFiles = fullfile(fitDir, ["keq.nii", "kin.nii", "kout.nii"]);
@@ -75,7 +66,7 @@ for metric = 1:numel(maps)
     end
 end
 
-values(end) = mean(pc(fitMask == 1));
+values(end) = mean(pc(fitMask));
 columns(end) = "fCSF_mean_in_mask";
 summary = array2table(values, 'VariableNames', cellstr(columns));
 writetable(summary, csvFile);
@@ -87,7 +78,7 @@ values = double(niftiread(info));
 % A trailing singleton slice may be encoded as a 2-D or a 3-D NIfTI.
 if ~isequal(size(values), expectedSize) || ...
         max(abs(info.Transform.T - reference.Transform.T), [], 'all') > 1e-4
-    error('TRACE:RoiGeometry', 'Map, mask, or ROI does not match the fitting grid: %s', file);
+    error('TRACE:RoiGeometry', 'Map or ROI does not match the fitting grid: %s', file);
 end
 end
 
